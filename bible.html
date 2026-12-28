@@ -37,6 +37,13 @@ const data={"days":[{"n":1,"m":1,"d":1,"date":"1월 1일","ref":"창세기 1-3�
 const {days,guide,pref}=data,$=id=>document.getElementById(id),Q=s=>document.querySelectorAll(s),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),para=p=>p.map(x=>'<p>'+esc(x)+'</p>').join(''),key='JCH.reading365.v3',all=new Set(days.flatMap(d=>d.chap.map(c=>c[0])));
 let cfg={},n=1,view='both',done=new Set(),mem=false;
 try{cfg=JSON.parse(localStorage.getItem(key)||'{}');done=new Set((cfg.done||[]).filter(x=>all.has(x)))}catch{cfg={};mem=true}
+// 메인 통독표와 읽은 장 기록을 같은 브라우저에서 연결합니다.
+const sharedKey='bible365-progress-v1';
+try{
+  const sharedDays=JSON.parse(localStorage.getItem(sharedKey)||'[]').map(Number);
+  for(const d of days) if(sharedDays.includes(d.n)) for(const c of d.chap) done.add(c[0]);
+}catch(e){}
+
 function save(){try{cfg.n=n;cfg.done=[...done];localStorage.setItem(key,JSON.stringify(cfg))}catch{mem=true}if(mem){$('saved').textContent=$('notice').textContent='자동 저장을 사용할 수 없습니다. 창을 닫기 전에 진도를 내보내십시오.'}}
 function fontSizeStep(k){cfg.fs=Math.min(32,Math.max(15,(cfg.fs||19)+k));document.body.style.setProperty('--fs',cfg.fs+'px');save()}
 function theme(first){if(!first)cfg.dark=!cfg.dark;document.body.classList.toggle('dark',!!cfg.dark);$('theme').textContent=cfg.dark?'주간':'야간';save()}
@@ -44,7 +51,12 @@ const completed=d=>d.chap.every(c=>done.has(c[0])),num=i=>'제'+String(i).padSta
 function update(){
 let d=days[n-1],numDays=days.filter(completed).length;$('meter').value=done.size;$('count').textContent=numDays+' / 365일   ·   '+done.size.toLocaleString('ko-KR')+' / 1,189장   ·   '+(done.size===1189?'일독 완료':Math.floor(done.size/1189*100)+'%');
 $('mini').textContent='오늘 '+d.chap.filter(c=>done.has(c[0])).length+' / '+d.chap.length+'장';$('mark').textContent=completed(d)?'오늘 완료 취소':'오늘 모두 읽음';
-Q('[data-ch]').forEach(e=>e.checked=done.has(d.chap[+e.dataset.ch][0]));save()}
+Q('[data-ch]').forEach(e=>e.checked=done.has(d.chap[+e.dataset.ch][0]));save();
+try{
+  const sharedDays=days.filter(x=>completed(x)).map(x=>x.n);
+  localStorage.setItem(sharedKey,JSON.stringify(sharedDays));
+}catch(e){}
+}
 function mark(){let d=days[n-1],ok=completed(d);for(let c of d.chap)if(ok)done.delete(c[0]);else done.add(c[0]);update()}
 document.addEventListener('change',e=>{if(e.target.hasAttribute('data-ch')){let a=days[n-1].chap[+e.target.dataset.ch][0];if(e.target.checked)done.add(a);else done.delete(a);update()}});
 function check(i,a){return '<input type="checkbox" aria-label="'+a+' 읽음" data-ch="'+i+'">'}
