@@ -8,7 +8,7 @@
 <section class="card"><div class="row"><div class="section">나의 통독 진도</div><strong id="count">0 / 365일</strong></div><div class="progress"><i id="bar"></i></div><div class="muted" id="percent">0% 완료</div></section>
 <section class="card"><div class="row"><div class="section">2027년 통독 달력</div><select id="month" aria-label="월 선택" style="font:inherit;border:1px solid var(--line);border-radius:9px;padding:8px"></select></div><div class="grid" id="calendar"></div><p class="muted">날짜를 누르면 해당 일차의 읽기 본문을 확인하실 수 있습니다. 완료한 날은 초록색으로 표시됩니다.</p></section>
 <section class="card"><div class="section">365일 전체 읽기표</div><div class="list" id="all"></div></section>
-<footer>Google 로그인 후 통독 기록은 계정별로 Firebase에 저장돼 기기 간 동기화돼.</footer></main>
+<footer>Google 로그인 후 통독 기록은 계정별로 Firebase에 저장돼 기기 간 동기화됩니다.</footer></main>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, GoogleAuthProvider, setPersistence, browserLocalPersistence, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
